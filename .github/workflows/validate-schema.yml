@@ -1,0 +1,29 @@
+name: validate schema
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: install nak
+        run: go install github.com/fiatjaf/nak@latest
+
+      - name: validate schema.yaml
+        # an empty pipe means nak only parses the schema and does not
+        # try to validate a blank event
+        run: printf '' | nak validate --schema ./schema.yaml
