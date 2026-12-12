@@ -5836,3 +5836,406 @@ kinds:
       - name: closed_at
         next:
           type: timestamp
+
+  3660:
+    description: Fuel Price Report
+    summary: "What fuel cost at a gas station, as seen there by the signer. `i` names the station in OpenStreetMap as in NIP-73 (`osm:node:<id>`), `g` is its six-character geohash, optionally with shorter prefixes of it. One `price` tag per fuel: fuel, amount per unit, and `cash` for a cash-only price. Fuels are regular, midgrade, premium, diesel, def, taxfree_diesel, ethanol_free, e85, unl88, kerosene and propane. `evidence` says how each price was read (receipt, photo of the pump, photo of the sign, or none). Used by OpenFumes; spec at https://github.com/ww4/openfumes/blob/main/docs/spec/openfumes-v1.md"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - i
+      - g
+      - observed_at
+      - price
+      - currency
+      - unit
+    multiple:
+      - g
+      - price
+      - evidence
+      - pump
+    tags:
+      - &ofstation
+        name: i
+        next:
+          type: free
+          required: true
+        description: the place, `osm:node:<id>`, `osm:way:<id>` or `osm:relation:<id>` as in NIP-73, or `afdc:<id>` for a charger in the US Department of Energy's list
+      - &ofk
+        name: k
+        next:
+          type: constrained
+          either:
+            - osm
+            - afdc
+          required: true
+        description: the sort of id in `i`
+      - *gtag
+      - &ofobserved
+        name: observed_at
+        next:
+          type: timestamp
+          required: true
+        description: when the signer saw the price, which can be before `created_at`
+      - name: price
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: constrained
+              either:
+                - cash
+        description: fuel, then the amount per unit as a decimal string, then `cash` for a cash-only price
+      - &ofcurrency
+        name: currency
+        next:
+          type: free
+          required: true
+        description: ISO 4217 code
+      - &ofunit
+        name: unit
+        next:
+          type: constrained
+          either:
+            - gal
+            - l
+          required: true
+      - name: evidence
+        next:
+          type: constrained
+          either:
+            - none
+            - receipt
+            - photo
+            - sign
+          required: true
+          next:
+            type: free
+            variadic: true
+        description: how the price was read, then the fuels it applies to
+      - name: pump
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+        description: for a fuel read from a receipt, what the pump showed
+      - name: pass
+        next:
+          type: free
+          required: true
+          variadic: true
+        description: in an anonymous report, a blind-signed pass for the one-time key that signs it
+      - &ofalt
+        name: alt
+        next:
+          type: free
+          required: true
+
+  3661:
+    description: Points Award (OpenFumes)
+    summary: "Signed by an OpenFumes scorer: points earned by `p` for the report in `e`, at the place in `i`. `reason` says why, `rules` names the scoring rules version. `created_at` equals the report's, so republishing gives the same id."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - p
+      - e
+      - i
+      - points
+      - reason
+      - rules
+    tags:
+      - *ptag
+      - *etag
+      - *ofstation
+      - *ofk
+      - name: fuel
+        next:
+          type: free
+          required: true
+      - name: speed
+        next:
+          type: constrained
+          either:
+            - fast
+            - slow
+          required: true
+      - name: payment
+        next:
+          type: constrained
+          either:
+            - cash
+          required: true
+      - name: points
+        next:
+          type: free
+          required: true
+      - name: reason
+        next:
+          type: free
+          required: true
+      - &ofrules
+        name: rules
+        next:
+          type: free
+          required: true
+
+  3662:
+    description: Fuel Price Pledge (OpenFumes)
+    summary: "A promise of sats to whoever first reports a price at a station, optionally for one `fuel`, until `expires_at`. `p` (marked `scorer`) names the one scorer that may say who won. Content is an optional note. Cancelled with a kind 5 deletion."
+    in_use: true
+    content:
+      type: free
+    required:
+      - i
+      - g
+      - p
+      - amount
+      - expires_at
+    tags:
+      - *ofstation
+      - *ofk
+      - *gtag
+      - *ptag
+      - name: fuel
+        next:
+          type: free
+          required: true
+      - name: amount
+        next:
+          type: free
+          required: true
+        description: whole sats
+      - name: expires_at
+        next:
+          type: timestamp
+          required: true
+      - *ofalt
+
+  3663:
+    description: Pledge Claim (OpenFumes)
+    summary: "Signed by the scorer a pledge names: the report in `e` (marked `report`) won the pledge in `e` (marked `pledge`). `p` tags mark the pledger and the reporter. Paid by a zap whose request has `e` = this claim and `k` = 3663."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - e
+      - p
+      - i
+      - amount
+      - rules
+    multiple:
+      - e
+      - p
+    tags:
+      - *etag
+      - *ptag
+      - *ofstation
+      - *ofk
+      - name: amount
+        next:
+          type: free
+          required: true
+      - *ofrules
+
+  3664:
+    description: Station Name Report
+    summary: "What a gas station with no name in OpenStreetMap is called, as seen by the signer. `evidence` is `sign`, `receipt`, or `link` with an https address that shows the name. `contribute` = `osm` says the signer agrees to it being added to OpenStreetMap."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - i
+      - g
+      - name
+      - evidence
+    multiple:
+      - g
+    tags:
+      - *ofstation
+      - *ofk
+      - *gtag
+      - name: name
+        next:
+          type: free
+          required: true
+      - name: evidence
+        next:
+          type: constrained
+          either:
+            - sign
+            - receipt
+            - link
+          required: true
+          next:
+            type: url
+      - &ofcontribute
+        name: contribute
+        next:
+          type: constrained
+          either:
+            - osm
+          required: true
+      - *ofalt
+
+  3665:
+    description: Account Move (OpenFumes)
+    summary: "One half of moving OpenFumes points and pledges from one key to another. The old key signs one with `p` = new key marked `to`; the new key signs one with `p` = old key marked `from`. Nothing moves until both exist. Says nothing about the key's wider Nostr identity."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - p
+    tags:
+      - name: p
+        next:
+          type: pubkey
+          required: true
+          next:
+            type: free
+            next:
+              type: constrained
+              either:
+                - to
+                - from
+              required: true
+      - *ofalt
+
+  3666:
+    description: Charging Price Report
+    summary: "What a public electric vehicle charger costs a driver without a membership, as seen by the signer. `i` is `afdc:<id>` from the US Department of Energy's list. `speed` is fast or slow. `cost` is `free`, or `kwh`, `minute` or `hour` with an amount; a second `cost` tag `session` is a fee per charge."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - i
+      - g
+      - observed_at
+      - speed
+      - cost
+      - currency
+    multiple:
+      - g
+      - cost
+    tags:
+      - *ofstation
+      - *ofk
+      - *gtag
+      - *ofobserved
+      - name: speed
+        next:
+          type: constrained
+          either:
+            - fast
+            - slow
+          required: true
+      - name: cost
+        next:
+          type: constrained
+          either:
+            - free
+            - kwh
+            - minute
+            - hour
+            - session
+          required: true
+          next:
+            type: free
+      - *ofcurrency
+      - *ofalt
+
+  3667:
+    description: Station Facilities Report
+    summary: "What a gas station has, as seen there by the signer: one `facility` tag per thing, with `yes` or `no`. Names include trucks, open24, store, toilets, showers, air, carWash, atm, payAtPump, cards, cash, selfService, propane_exchange, and any fuel name from kind 3660 (whether the station sells it). `contribute` = `osm` says the signer agrees to it being added to OpenStreetMap."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - i
+      - g
+      - facility
+    multiple:
+      - g
+      - facility
+    tags:
+      - *ofstation
+      - *ofk
+      - *gtag
+      - name: facility
+        next:
+          type: free
+          required: true
+          next:
+            type: constrained
+            either:
+              - "yes"
+              - "no"
+            required: true
+      - *ofcontribute
+      - *ofalt
+
+  33660:
+    description: Current Station Price
+    summary: "Signed by a service that weighs kind 3660 reports: the current prices at one station, replaced when they change. `d` equals `i`. Each `price` tag is fuel, amount, credit or cash, reported or confirmed, when it was seen, the report's id, and optionally how it was read. A `pump` tag warns of a pump that shows one price and charges another."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - d
+      - i
+      - g
+      - currency
+      - unit
+      - rules
+    multiple:
+      - price
+      - pump
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+      - *ofstation
+      - *ofk
+      - *gtag
+      - name: price
+        next:
+          type: free
+          required: true
+          variadic: true
+      - name: pump
+        next:
+          type: free
+          required: true
+          variadic: true
+      - *ofcurrency
+      - *ofunit
+      - *ofrules
+
+  33668:
+    description: Accepted Events List (OpenFumes)
+    summary: "Signed by an OpenFumes scorer and published to public relays: the ids of events it accepted, up to 200 per list, so that a server rebuilt from public relays takes only those. `d` is `<UTC day>:<n>`. Replaced without an event when its author is blocked."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - d
+      - e
+    multiple:
+      - e
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+      - name: e
+        next:
+          type: id
+          required: true
+      - *ofalt
