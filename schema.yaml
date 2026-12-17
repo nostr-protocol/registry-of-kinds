@@ -6239,3 +6239,199 @@ kinds:
           type: id
           required: true
       - *ofalt
+
+  4420:
+    description: Rendezvous Offer
+    summary: "NodusRetis (B2) mailbox offer between two nodes that know each other. Signed by a one-time key. `t` is a mailbox tag that only the two contacts can compute. Content is base64 of a sealed offer (opaque to the relay). Expires with `expiration` (NIP-40); the author deletes it with NIP-09 after delivery."
+    in_use: true
+    content:
+      type: free
+    required:
+      - t
+      - expiration
+    tags:
+      -
+        name: t
+        next:
+          type: free
+          required: true
+      -
+        name: expiration
+        next:
+          type: timestamp
+          required: true
+
+  9420:
+    description: Usage Report Rumor
+    summary: "NodusRetis (B2) voluntary weekly usage report. Unsigned rumor inside a NIP-59 gift wrap to the collector's key; never published alone. Content is a JSON object with closed values (no identifier, no place, no precise time). One NIP-13 `nonce` tag with 20 bits."
+    in_use: true
+    content:
+      type: json
+    required:
+      - nonce
+    tags:
+      -
+        name: nonce
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+
+  9901:
+    description: Group To-Device Message
+    summary: "NodusRetis (B2) extension of NIP-29. An Olm-encrypted payload (Matrix `m.room.encrypted` content) for one member device of group `h`. `p` is the recipient's group key. The relay stores it so that an offline member gets channel keys later."
+    in_use: true
+    content:
+      type: json
+    required:
+      - h
+      - p
+    tags:
+      -
+        name: h
+        next:
+          type: free
+          required: true
+      - *ptag-bare
+
+  9902:
+    description: Group Device Card
+    summary: "NodusRetis (B2) extension of NIP-29. A member publishes its device card again in group `h`: group key, Olm device keys and fresh one-time keys, signed by its NodusRetis identity. Also used by a group creator that never sends a join request (9021)."
+    in_use: true
+    content:
+      type: json
+    required:
+      - h
+    tags:
+      -
+        name: h
+        next:
+          type: free
+          required: true
+
+  9903:
+    description: Group Admin Presence
+    summary: "NodusRetis (B2) extension of NIP-29. An admin of group `h` says that it is present, once every half period of presence and at once after a call (9904). Empty content. The relay refuses it from a non-admin. The relay and the members use it to see that the group still has an admin."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - h
+    tags:
+      -
+        name: h
+        next:
+          type: free
+          required: true
+
+  9904:
+    description: Group Admin Presence Call
+    summary: "NodusRetis (B2) extension of NIP-29, signed only by the group relay. After a period (`days`) with no admin present, the relay calls the admins of group `h`: `call` gives the number of this call and the total, and one `p` names each admin. After the last call without an answer, a 9904 with `closed` says that the relay deletes the group. Clients show it and never act on it alone."
+    in_use: true
+    multiple:
+      - p
+    content:
+      type: free
+    required:
+      - h
+    tags:
+      -
+        name: h
+        next:
+          type: free
+          required: true
+      -
+        name: call
+        next:
+          type: free
+          required: true
+          variadic: true
+      -
+        name: days
+        next:
+          type: free
+          required: true
+      - *ptag-bare
+      -
+        name: closed
+
+  20420:
+    description: NodusRetis Packet
+    summary: "NodusRetis (B2) packet between nodes through relays (ephemeral). Content is base64 of a mesh packet in the bitchat binary format. `t` names the network topic. Authors are one-time or per-node keys."
+    in_use: true
+    content:
+      type: free
+    tags:
+      -
+        name: t
+        next:
+          type: free
+          required: true
+
+  20421:
+    description: Location Channel Attachment
+    summary: "NodusRetis (B2) attachment for a bitchat location channel (kind 20000): a file piece or a live media packet, base64 of a binary structure, at most 12 KiB. Same `g` and optional `n` tags as kind 20000. Bitchat apps ignore it."
+    in_use: true
+    content:
+      type: free
+    required:
+      - g
+    tags:
+      - *gtag
+      -
+        name: n
+        next:
+          type: free
+          required: true
+
+  20000:
+    description: Location Channel Message
+    summary: "bitchat location channel message (also used by NodusRetis). `g` is the geohash cell of the channel, `n` the optional nickname, `t` = `teleport` when the author is not in the cell. Content is the text. Author key is for this cell only. Optional NIP-13 proof of work, when the relay asks for one."
+    in_use: true
+    content:
+      type: free
+    required:
+      - g
+    tags:
+      - *gtag
+      -
+        name: n
+        next:
+          type: free
+          required: true
+      -
+        name: t
+        next:
+          type: constrained
+          either:
+           - teleport
+          required: true
+      -
+        name: nonce
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+
+  20001:
+    description: Location Channel Presence
+    summary: "bitchat presence heartbeat in a location channel (also used by NodusRetis). `g` is the geohash cell. Empty content, no nickname. Author key is for this cell only. Optional NIP-13 proof of work."
+    in_use: true
+    content:
+      type: empty
+    required:
+      - g
+    tags:
+      - *gtag
+      -
+        name: nonce
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
