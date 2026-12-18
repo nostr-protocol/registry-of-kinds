@@ -1832,6 +1832,88 @@ kinds:
         next:
           type: free
 
+  9738:
+    description: Tip Intent
+    summary: "Monostr tips: a sender announces a Monero payment to a recipient (`p`), optionally for a note (`e`). `pid` is the payment id of the integrated address the sender pays to, bound to the signing key by `pid_nonce`; `amount` in piconero is left out when the recipient hides amounts; `type` is tip, like or boost; `anon` marks a one-time key. Spec at https://github.com/schmidt1024/monostr/blob/main/docs/protocol/monostr-tips.md"
+    in_use: true
+    content:
+      type: free
+    tags:
+      - *ptag
+      - *etag
+      -
+        name: amount
+        next:
+          type: free
+          required: true
+        description: piconero as a decimal string
+      -
+        name: pid
+        next:
+          type: hex
+          min: 16
+          max: 16
+          required: true
+        description: payment id of the integrated address
+      -
+        name: pid_nonce
+        next:
+          type: hex
+          min: 32
+          max: 32
+          required: true
+        description: binds pid to the signing key
+      -
+        name: type
+        next:
+          type: constrained
+          either:
+            - tip
+            - like
+            - boost
+          required: true
+      -
+        name: expiration
+        next:
+          type: timestamp
+          required: true
+      -
+        name: anon
+
+  9739:
+    description: Tip Receipt
+    summary: "Monostr tips: a watcher confirms a Monero payment it detected for the recipient (`p`), with the tipped note (`e`) and the sender (`P`) when the intent had them, the amount received in piconero when the intent had one, the intent's event id (`intent`) and its `type`. Clients count a receipt only when its author is the watcher of the recipient's current kind 10037. Spec at https://github.com/schmidt1024/monostr/blob/main/docs/protocol/monostr-tips.md"
+    in_use: true
+    content:
+      type: empty
+    tags:
+      - *ptag
+      - *etag
+      -
+        name: P
+        next: *profile
+        description: author of the intent
+      -
+        name: amount
+        next:
+          type: free
+          required: true
+        description: piconero received, as a decimal string
+      -
+        name: intent
+        next:
+          type: id
+          required: true
+      -
+        name: type
+        next:
+          type: constrained
+          either:
+            - tip
+            - like
+            - boost
+          required: true
+
   1111:
     description: Comment
     summary: "NIP-22 generic comment/reply, also Concord threaded reply rumor. Uppercase `K/E/P` mark immutable thread root; lowercase `k/e/p` mark immediate parent. Concord additionally binds `channel`/`epoch` with `ms`; rumor ID, not outer wrap ID, is referenced."
@@ -2112,6 +2194,89 @@ kinds:
       - a
     tags:
       - *atag
+
+  10037:
+    description: Monero Payment Info
+    summary: "Monostr tips: the recipient's Monero standard address, the network and the watcher he trusts, either as an https URL plus the watcher's pubkey or as the watcher's pubkey plus 1 to 4 wss relays. `amounts` hidden asks for no public amounts. Without `address` the recipient takes no tips. Spec at https://github.com/schmidt1024/monostr/blob/main/docs/protocol/monostr-tips.md"
+    in_use: true
+    content:
+      type: empty
+    tags:
+      -
+        name: address
+        next:
+          type: free
+          required: true
+      -
+        name: watcher
+        next:
+          type: url
+          required: true
+          next:
+            type: pubkey
+            required: true
+        description: URL form, a watcher with an HTTP API
+      -
+        name: watcher
+        next:
+          type: pubkey
+          required: true
+          next:
+            type: relay
+            variadic: true
+            required: true
+        description: pubkey form, a personal watcher reached over 1 to 4 relays
+      -
+        name: network
+        next:
+          type: constrained
+          either:
+            - mainnet
+            - stagenet
+          required: true
+      -
+        name: amounts
+        next:
+          type: free
+          required: true
+        description: "`hidden` asks for no public amounts; any other value means public amounts"
+
+  10038:
+    description: Monero Watcher Status
+    summary: "Monostr tips: a personal watcher states the recipient it works for (`p`), the address it watches, the network, its block height, its build version and the protocol version it implements. Published at start and every 5 minutes; clients count it online when at most 15 minutes old. Spec at https://github.com/schmidt1024/monostr/blob/main/docs/protocol/monostr-tips.md"
+    in_use: true
+    content:
+      type: empty
+    tags:
+      - *ptag
+      -
+        name: address
+        next:
+          type: free
+          required: true
+      -
+        name: network
+        next:
+          type: constrained
+          either:
+            - mainnet
+            - stagenet
+          required: true
+      -
+        name: height
+        next:
+          type: free
+          required: true
+      -
+        name: version
+        next:
+          type: free
+          required: true
+      -
+        name: protocol
+        next:
+          type: free
+          required: true
 
   10044:
     description: Decoupled Key Announcement
