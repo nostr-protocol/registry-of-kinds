@@ -6404,3 +6404,869 @@ kinds:
           type: id
           required: true
       - *ofalt
+
+  321:
+    description: Bitcoin Block Anchor (Cyberspace)
+    summary: "Binds one Bitcoin block to its stop on the Cyberspace hyperspace line. `B` is the height, `H` the block hash, `P` the previous block hash, `M` the merkle root, `C` the stop coordinate derived from them, and `X`/`Y`/`Z`/`S` its sector tags. Optional `header` is the raw 80-byte header, used only after it hashes to `H`; `N` is the next block hash once known. A discovery convenience: readers check it against Bitcoin and never order blocks by `created_at`. Published by NTH (https://github.com/arkin0x/nth); spec: Cyberspace DECK-0001 §2, https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0001-hyperspace.md"
+    in_use: true
+    content:
+      type: free
+    required:
+      - C
+      - M
+      - B
+      - H
+      - P
+      - X
+      - Y
+      - Z
+      - S
+    tags:
+      - &cscoord
+        name: C
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: a Cyberspace coordinate, 256 bits as 64 lowercase hex; its lowest bit is the plane
+      - name: M
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the block's merkle root, in display order
+      - name: B
+        next:
+          type: free
+          required: true
+        description: the block height, in decimal
+      - name: H
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the block hash, in display order
+      - name: P
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the previous block's hash, in display order
+      - name: N
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the next block's hash, once known
+      - name: header
+        next:
+          type: hex
+          min: 160
+          max: 160
+          required: true
+        description: the block's 80-byte header as Bitcoin serializes it
+      - name: net
+        next:
+          type: free
+          required: true
+        description: the network, `mainnet` when absent
+      - &cssx
+        name: X
+        next:
+          type: free
+          required: true
+        description: the X sector, the X axis value shifted right by 30, in decimal
+      - &cssy
+        name: Y
+        next:
+          type: free
+          required: true
+        description: the Y sector, in decimal
+      - &cssz
+        name: Z
+        next:
+          type: free
+          required: true
+        description: the Z sector, in decimal
+      - &csss
+        name: S
+        next:
+          type: free
+          required: true
+        description: the sector, `<X>-<Y>-<Z>`
+
+  3330:
+    description: Hidden Shard (Cyberspace)
+    summary: "A 3D object (SNO, Cyberspace DECK-0003) hidden at a place. Never published on its own: it is an item in the encrypted list of entries of a kind 33330 bag, of a kind 3341 chest or of a kind 33335 sealed entry, so only those who derive the place's key read it. Content is the SNO payload as JSON. `C` is its exact coordinate inside the bag's region, `-` (NIP-70) is required, `portal` names where the object's portals lead, and `q` credits the object it was copied from. A moved item also carries `d`, the id of its first version. Regular, so a found object stays exactly as it was found. Used by ONOSENDAI and cyberspace-mcp; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0003-sno.md §3.2"
+    in_use: true
+    content:
+      type: json
+    tags:
+      - *cscoord
+      - &csprotected
+        name: "-"
+        next:
+          type: empty
+        description: NIP-70 protected marker, with no value
+      - name: portal
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: where the object's portals lead, a Cyberspace coordinate, then an optional label of at most 32 characters
+      - &csquote
+        name: q
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+        description: credit for a copy, the copied object's address (or a copied DNA's id), then a relay hint
+
+  3333:
+    description: Movement Action (Cyberspace)
+    summary: "One link of an identity's movement chain in Cyberspace, a 256-bit coordinate space where a key's position is changed only by proofs of work. `A` names the action: `spawn` at the coordinate of the key (no `e` tags), `hop` (Cantor tree proof: `proof` seal, `mn`, `mp` openings), `sidestep` (Merkle proof: also `mr`, `hx`, `hy`, `hz`), `enter-hyperspace` and `hyperjump` (DECK-0001: `B`, `from_height`, `as_of`), and `enter-virtual`/`exit-virtual` brackets in which a game names its own actions. Every action after the spawn has `e` marked `genesis` (the spawn) and `previous`; `c` is the previous coordinate, `C` the new one, and `X`/`Y`/`Z`/`S` its sectors. `N` is the chain position, `builder`/`b` and `builder-retire`/`R` name and retire block-building keys (DECK-0009), and `no-broadcast` asks broadcasters not to replay it. Used by ONOSENDAI, cyberspace-mcp and cyberspace-cli; spec: https://github.com/arkin0x/cyberspace/blob/master/CYBERSPACE_V2.md §8"
+    in_use: true
+    content:
+      type: free
+    required:
+      - A
+    multiple:
+      - e
+      - builder
+      - b
+      - builder-retire
+      - R
+    tags:
+      - name: A
+        next:
+          type: free
+          required: true
+        description: the action, `spawn`, `hop`, `sidestep`, `enter-hyperspace`, `hyperjump`, `enter-virtual`, `exit-virtual`, or inside a virtual bracket a name of the game's choosing
+      - *cscoord
+      - name: c
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the coordinate the action starts from, 64 hex
+      - name: e
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - genesis
+                - previous
+                - entry
+              required: true
+        description: "`genesis` names the spawn of the chain, `previous` the action before this one, `entry` (on `exit-virtual`) the `enter-virtual` it closes"
+      - *cssx
+      - *cssy
+      - *cssz
+      - *csss
+      - name: proof
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the proof hash or seal, 64 hex
+      - name: mn
+        next:
+          type: hex
+          min: 16
+          max: 16
+          required: true
+        description: the re-roll nonce, 16 hex
+      - name: mp
+        next:
+          type: free
+          required: true
+        description: the proof's openings, hex (per-axis segments separated by `:` on a sidestep)
+      - name: mr
+        next:
+          type: free
+          required: true
+        description: a sidestep's per-axis Merkle roots, `<x>:<y>:<z>`, each 64 hex
+      - name: hx
+        next:
+          type: free
+          required: true
+        description: a sidestep's LCA height on X, in decimal
+      - name: hy
+        next:
+          type: free
+          required: true
+      - name: hz
+        next:
+          type: free
+          required: true
+      - name: B
+        next:
+          type: free
+          required: true
+        description: a hyperjump's destination block height, in decimal
+      - name: from_height
+        next:
+          type: free
+          required: true
+        description: a hyperjump's starting block height, in decimal
+      - name: as_of
+        next:
+          type: free
+          required: true
+        description: the station set bound on the first ride after boarding, in decimal
+      - name: region
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+            required: true
+        description: on `enter-virtual`, the aligned cube a game is played in, its base coordinate then its height
+      - name: p
+        next:
+          type: pubkey
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - game
+              required: true
+        description: on `enter-virtual`, the game's pubkey, marked `game`
+      - name: N
+        next:
+          type: free
+          required: true
+        description: the chain index, the number of `previous` links back to the spawn, in decimal; a hint the chain rules never read
+      - name: builder
+        next:
+          type: pubkey
+          required: true
+        description: names a builder key that signs this author's block layers (kind 33339)
+      - name: b
+        next:
+          type: pubkey
+          required: true
+        description: index copy of `builder`, so relays can filter on it
+      - name: builder-retire
+        next:
+          type: free
+          required: true
+        description: retires a builder key, its pubkey or `all`, voiding every layer it signed
+      - name: R
+        next:
+          type: free
+          required: true
+        description: index copy of `builder-retire`
+      - &csnobroadcast
+        name: no-broadcast
+        next:
+          type: empty
+        description: the publisher asks feeds, replays and leaderboards not to show this event; a courtesy, not privacy
+
+  3340:
+    description: Key Item (Cyberspace)
+    summary: "An item that is a keypair: holding its secret is holding the item, and chests (kind 3341) sealed to its public key open for whoever holds it. Never published on its own (that would give the item to every reader): it is an entry in the encrypted list of a kind 33330 bag, a kind 3341 chest or a kind 33335 sealed entry. `secret` is the item's private key, `item` its public key, `title` its name; content is the forger's description and never the secret. Optional `imeta` (a data URI picture), `model` (an SNO object address) or `look` (an SNO payload), and `animate`. `-` (NIP-70) is required; a moved item carries a lineage `d`. Used by ONOSENDAI and cyberspace-mcp; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0004-items-and-chests.md §2"
+    in_use: true
+    content:
+      type: free
+    required:
+      - secret
+    tags:
+      - name: secret
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the item's private key
+      - name: item
+        next:
+          type: pubkey
+          required: true
+        description: the item's public key, derived from `secret`
+      - &csitemtitle
+        name: title
+        next:
+          type: free
+          required: true
+        description: a name, at most 64 characters
+      - *cscoord
+      - *csprotected
+      - name: imeta
+        next:
+          type: imeta
+          required: true
+          variadic: true
+        description: the item's picture, a data URI of at most 8,192 characters and at most 32 by 32
+      - name: model
+        next:
+          type: addr
+          required: true
+          next:
+            type: relay
+        description: the public SNO object (kind 33331) the item is drawn as
+      - &cslook
+        name: look
+        next:
+          type: json
+          required: true
+          next:
+            type: constrained
+            either:
+              - open
+        description: an SNO object payload the thing is drawn as; on a chest, a second `look` marked `open` is drawn once it is opened
+      - name: animate
+        next:
+          type: constrained
+          either:
+            - bob
+            - spin-y
+            - spin-x
+          required: true
+          variadic: true
+        description: how the model or look moves
+
+  3341:
+    description: Chest (Cyberspace)
+    summary: "A list of entries sealed with NIP-44 v2, gift-wrap style, to one public key: a key item's (kind 3340), a person's, or a lock derived from a region or room key. Never published on its own: it is an entry of a kind 33330 bag, of another chest or of a kind 33335 sealed entry. Content is the NIP-44 payload of a JSON list of entries shaped like a bag's plaintext, at most 131,072 bytes. `lock` is the lock's public key then the one-time sender's; `title` and `requires` describe it to those who cannot open it; `look` (closed, and marked `open`) gives its SNO appearance. A chest with `door` is a door: its one sealed entry is a room secret that, with the place's key, opens a room bag. `-` (NIP-70) is required. Used by ONOSENDAI and cyberspace-mcp; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0004-items-and-chests.md §3"
+    in_use: true
+    content:
+      type: free
+    required:
+      - lock
+    multiple:
+      - look
+    tags:
+      - name: lock
+        next:
+          type: pubkey
+          required: true
+          next:
+            type: pubkey
+            required: true
+        description: the public key the chest is sealed to, then the one-time sender's public key
+      - *csitemtitle
+      - name: requires
+        next:
+          type: free
+          required: true
+        description: what opens the chest, shown to whoever cannot open it, at most 64 characters
+      - *cscoord
+      - *csprotected
+      - *cslook
+      - name: door
+        next:
+          type: free
+          required: true
+        description: marks the chest as a door and gives the height of the room it locks, in decimal
+
+  3343:
+    description: Blueprint Card (Cyberspace)
+    summary: "A copy of a blueprint record (kind 33343) left at a place, so that whoever finds it learns the recipe. Never published on its own: it is an entry of a kind 33330 bag, room bag, kind 3341 chest or kind 33335 sealed entry. Content is the whole signed record, byte for byte, so the card carries both the creator's signature and its placer's. `C` is where it stands and `-` (NIP-70) is required; a moved card carries a lineage `d`. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0010-blueprints.md §7"
+    in_use: true
+    content:
+      type: json
+    tags:
+      - *cscoord
+      - *csprotected
+
+  3344:
+    description: Aurora (Cyberspace)
+    summary: "A placed object that sets the sky of a height-12 room of Cyberspace to its owner's colour. Never published on its own: it is a signed entry in its owner's kind 33330 bag of that room, encrypted to the room, so only people who reach the room learn it is there. At most one per owner per room. `C` is where it stands, `color` the colour, `placed` the placement time carried forward through colour changes, and `status` `out` marks it picked up. Replaces the standalone kind 33344 of an earlier draft, which was withdrawn unused. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0010-blueprints.md §8.8"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - version
+      - C
+      - color
+      - placed
+    tags:
+      - &csversion
+        name: version
+        next:
+          type: free
+          required: true
+        description: the version of the rules the event follows
+      - *cscoord
+      - name: color
+        next:
+          type: free
+          required: true
+        description: "`#rrggbb`, lowercase sRGB"
+      - &csplaced
+        name: placed
+        next:
+          type: timestamp
+          required: true
+        description: when the object was placed, kept unchanged by later edits
+      - &csout
+        name: status
+        next:
+          type: constrained
+          either:
+            - out
+          required: true
+        description: the object has been picked up
+      - *csprotected
+
+  3345:
+    description: Gravity Well (Cyberspace)
+    summary: "A placed object that pulls walkers in its plane and its height-12 room toward its centre, client physics that no chain rule reads. Never published on its own: it is a signed entry in its owner's kind 33330 bag of that room, encrypted to the room. `C` is its centre, `cores` the Singularity cores pooled in it (radius 32 gibsons per core), `strength` 0.5, 1 or 2 times the client's gravity, `placed` the placement time, and `status` `out` marks it picked up. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0010-blueprints.md §8.12"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - version
+      - C
+      - cores
+      - strength
+      - placed
+    tags:
+      - *csversion
+      - *cscoord
+      - name: cores
+        next:
+          type: constrained
+          either:
+            - "1"
+            - "2"
+            - "4"
+            - "8"
+            - "16"
+            - "32"
+          required: true
+      - name: strength
+        next:
+          type: constrained
+          either:
+            - "0.5"
+            - "1"
+            - "2"
+          required: true
+      - *csplaced
+      - *csout
+      - *csprotected
+
+  3350:
+    description: Seed DNA (Cyberspace)
+    summary: "A program in SEEDO, Cyberspace's language of genes and growth rules, from which every client grows the same plant (an SNO object) at a place. A written DNA has its SEEDO text as content. A mixed DNA has empty content and is the child of the DNAs in its `e` tags marked `mother` and `father`, decided by the Bitcoin block in `block`, paid for with NIP-13 work in `nonce` (at least 20 bits); `hybrid` asks for a sterile hybrid and `name` names the child. `caps` declares what plantings pay for. Published on its own for anyone to plant, or hidden as an item in a bag (then with `-`). A copy credits its original with `q`, and a public copy adds `p`. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0008-seeds.md §8.1"
+    in_use: true
+    content:
+      type: free
+    multiple:
+      - e
+    tags:
+      - &csnonce
+        name: nonce
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+        description: NIP-13 work, the nonce then the committed target in bits
+      - name: caps
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: free
+              required: true
+        description: vertices, symbols and generations the DNA may use, in decimal
+      - name: e
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - mother
+                - father
+              required: true
+        description: a mixed DNA's parents
+      - &csblock
+        name: block
+        next:
+          type: free
+          required: true
+          next:
+            type: hex
+            min: 64
+            max: 64
+            required: true
+        description: a Bitcoin block, its height in decimal then its hash in display order
+      - name: hybrid
+        next:
+          type: empty
+        description: asks for a sterile hybrid, with no value
+      - name: name
+        next:
+          type: free
+          required: true
+        description: a mixed DNA's name for its child
+      - name: q
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+        description: the DNA this one copies
+      - *ptag
+      - *csprotected
+      - &csalt
+        name: alt
+        next:
+          type: free
+          required: true
+
+  3351:
+    description: Seed (Cyberspace)
+    summary: "One planting of a DNA (kind 3350) at a place, grown by every reader from the DNA, the place's terrain and the Bitcoin blocks mined since. Never published on its own: it is an item in a kind 33330 bag, kind 3341 chest or kind 33335 sealed entry, because its `C` is the place the bag hides. `dna` names the DNA by id, `planted` the block height when planted, `scale` the size, `turn`/`up`/`spin` how it stands, and `nonce` NIP-13 work at least the DNA's price. Content is an optional caption. `-` (NIP-70) is required; a moved seed carries a lineage `d`. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0008-seeds.md §8.2"
+    in_use: true
+    content:
+      type: free
+    required:
+      - dna
+      - planted
+      - C
+      - nonce
+    tags: &csseedtags
+      - name: dna
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+        description: the DNA (kind 3350), by id
+      - name: planted
+        next:
+          type: free
+          required: true
+        description: the Bitcoin block height when it was planted, in decimal
+      - name: scale
+        next:
+          type: free
+          required: true
+        description: 0 to 84, in decimal
+      - *cscoord
+      - *csitemtitle
+      - name: turn
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: free
+              required: true
+        description: quarter turns about X, Y and Z, each 0 to 3
+      - name: up
+        next:
+          type: empty
+        description: stands on Earth, in dataspace only, with no value
+      - name: spin
+        next:
+          type: free
+          required: true
+        description: with `up`, the bearing of its front on Earth, 0 to 359
+      - *csnonce
+      - *csprotected
+
+  3352:
+    description: Seed Tend (Cyberspace)
+    summary: "Work given to one seed (kind 3351), counted as sunlight. Public, but rooted on the bag that holds the seed and naming the seed only inside its seal: `A` is the bag's address, `block` the Bitcoin block it was made at, and `encrypted` the JSON payload (seed lineage id, claimed target, 8 nonces), sealed with the bag's place key (`cyberspace:region` marks a key derived from a place, never fetched). Content is a placeholder that reveals nothing. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0008-seeds.md §8.3"
+    in_use: true
+    content:
+      type: free
+    required:
+      - A
+      - block
+      - encrypted
+    tags:
+      - &csbagaddr
+        name: A
+        next:
+          type: addr
+          required: true
+        description: the bag, `33330:<author>:<lookup id>`
+      - *csblock
+      - &csencrypted
+        name: encrypted
+        next:
+          type: constrained
+          either:
+            - aes-256-gcm
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: free
+        description: "the cipher, the payload as base64 of nonce, ciphertext and tag, then where the key comes from: `cyberspace:region` (derived from a place), `cyberspace:blueprint` (made by building), or absent on a bag"
+
+  11333:
+    description: Avatar (Cyberspace)
+    summary: "The shape an identity is drawn as in Cyberspace: an SNO payload (Cyberspace DECK-0003) as content, at most 131,072 bytes, or empty content for the client's default avatar. Replaceable, one per identity. Optional `name` names the shape. Avatars from before 2026-11 carry a NIP-13 `nonce` that readers ignore. Used by ONOSENDAI, cyberspace-mcp and cyberspace-cli; spec: https://github.com/arkin0x/cyberspace/blob/master/CYBERSPACE_V2.md §8.10"
+    in_use: true
+    content:
+      type: free
+    tags:
+      - &csname
+        name: name
+        next:
+          type: free
+          required: true
+      - name: nonce
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+        description: legacy NIP-13 work, ignored
+      - *csnobroadcast
+
+  23330:
+    description: Local Chat Envelope (Cyberspace)
+    summary: "Talk that carries only as far as a place: a bag (kind 33330) in every respect but its kind, moved to the ephemeral range. `d` is the room's lookup id, `encrypted` holds a JSON array of chat lines (kind 23333 rumors) sealed with the room's region key, `version` is `2`, and `H` the room's height (older envelopes carry `h`). Content is empty. Listeners subscribe by `#d` for the rooms around them. Note it carries `d` although it is not addressable. Used by ONOSENDAI and cyberspace-mcp; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0005-local-chat.md §2"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - d
+      - encrypted
+      - version
+    tags:
+      - &cslookup
+        name: d
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the lookup id of a region, a hash derived from its key
+      - *csencrypted
+      - *csversion
+      - &csheight
+        name: H
+        next:
+          type: free
+          required: true
+        description: the region's height, at least 1, in decimal
+      - name: h
+        next:
+          type: free
+          required: true
+        description: legacy form of `H`, read only when `H` is absent
+
+  33330:
+    description: Hidden Bag (Cyberspace)
+    summary: "Everything one author has hidden in one region of Cyberspace at one height, encrypted with that region's key, which anyone can derive only by doing the work for that coordinate. `d` is the region's lookup id, so a relay keeps one bag per author and region. `encrypted` is AES-256-GCM of a JSON list of entries (inline events such as kind 3330, 1, 3340, 3341, 1063, 3343, 3344, 3345, 3351, or `a`/`e` references to kind 33331 and 33335 events) or of opaque bytes. `version` is `2`. Optional public claims: `H` the height, `hint` a box to search, `X`/`Y`/`Z`/`S` sectors derived from the hint, and `contents` counts by kind. Content may hold a riddle. Used by ONOSENDAI, cyberspace-mcp and cyberspace-cli; spec: https://github.com/arkin0x/cyberspace/blob/master/CYBERSPACE_V2.md §7.6, §7.7, §8.6"
+    in_use: true
+    content:
+      type: free
+    required:
+      - d
+      - encrypted
+      - version
+    multiple:
+      - contents
+    tags:
+      - *cslookup
+      - *csencrypted
+      - *csversion
+      - *csheight
+      - name: h
+        next:
+          type: free
+          required: true
+        description: legacy form of `H`, read only when `H` is absent
+      - name: hint
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: free
+              required: true
+              next:
+                type: free
+                required: true
+        description: the box the bag lies in, its aligned base coordinate then its heights on X, Y and Z (85 leaves an axis open)
+      - *cssx
+      - *cssy
+      - *cssz
+      - *csss
+      - name: contents
+        next:
+          type: constrained
+          either:
+            - shard
+            - message
+            - key
+            - chest
+            - cashu
+            - nft
+            - audio
+            - door
+            - seed
+            - dna
+            - blueprint
+          required: true
+          next:
+            type: free
+        description: what the bag holds, by kind, then a count; a claim, never checked
+      - *csnobroadcast
+
+  33331:
+    description: 3D Object (SNO)
+    summary: "A Simple Nostr Object: a small 3D model (vertices, faces, colours, motion, parts) as JSON content, edited in place under its `d`. A hidden object instead has a preview as content and its payload in `encrypted`, sealed with a place's region key (`cyberspace:region`) so that a Cyberspace bag can name it by reference; such an event carries nothing that says where it is. `a`/`e` tags name the objects it places, `q` (with `p` on a public remix) credits the object it copies, `name` duplicates its name. Used by ONOSENDAI, cyberspace-mcp and sno-core; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0003-sno.md §3"
+    in_use: true
+    content:
+      type: free
+    required:
+      - d
+    multiple:
+      - a
+      - e
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+        description: the object's identifier, stable across edits; random for a hidden object
+      - *csname
+      - *csalt
+      - *csencrypted
+      - *atag
+      - *etag
+      - name: q
+        next:
+          type: addr
+          required: true
+          next:
+            type: relay
+        description: the object this one copies or remixes
+      - *ptag-bare
+      - *csnobroadcast
+
+  33335:
+    description: Sealed Bag Entry (Cyberspace)
+    summary: "One entry of a Cyberspace bag (kind 33330) published apart from it, so a full bag stays small. The bag names it by an `a` reference. `encrypted` holds the whole inline item (any kind, signed or a rumor) as JSON, sealed with the bag's key. `d` is fresh and random for every placement, content and `alt` are the same fixed preview on every sealed entry, and no other tag is allowed, so sealed entries differ only in `d`, ciphertext, time and signature. Retracted by publishing it again with only `d`. Used by ONOSENDAI and cyberspace-mcp; spec: https://github.com/arkin0x/cyberspace/blob/master/CYBERSPACE_V2.md §7.6, Sealed entries"
+    in_use: true
+    content:
+      type: free
+    required:
+      - d
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+        description: a fresh random value for every placement, 32 lowercase hex recommended
+      - *csencrypted
+      - *csalt
+
+  33339:
+    description: Block Layer (Cyberspace)
+    summary: "One builder key's blocks in one chunk (32 by 32 by 32 cells) of Cyberspace, a voxel layer over a generated ground. Signed by a builder key that the author `p` names on their movement chain (kind 3333 `builder`); `d` is the chunk's lookup id. `encrypted` is JSON (planes, palette, run-length cells, co-builders) sealed with the chunk's region key, so only people who reach it see what is built. `version` is `1`; content is empty. Readers stack every author's layer per cell. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0009-blocks.md §5"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - d
+      - p
+      - encrypted
+      - version
+    tags:
+      - *cslookup
+      - name: p
+        next:
+          type: pubkey
+          required: true
+        description: the author the builder key builds for
+      - *csencrypted
+      - *csversion
+      - *csalt
+
+  33340:
+    description: Item Listing (Cyberspace)
+    summary: "Makes a key item's (kind 3340) public key, name and picture known without its secret, so anyone can seal a chest to it. `d` is the item's public key and `proof` a BIP-340 signature by the item's secret over `SHA-256(\"cyberspace:item-listing:\" || lister || \":\" || item)`, which readers must verify. Content is the item's description. Used by ONOSENDAI (ITEM FEED); spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0004-items-and-chests.md §4"
+    in_use: true
+    content:
+      type: free
+    required:
+      - d
+      - proof
+    tags:
+      - name: d
+        next:
+          type: pubkey
+          required: true
+        description: the item's public key
+      - *csname
+      - name: proof
+        next:
+          type: hex
+          min: 128
+          max: 128
+          required: true
+        description: a BIP-340 signature by the item's secret key
+      - name: imeta
+        next:
+          type: imeta
+          required: true
+          variadic: true
+
+  33343:
+    description: Blueprint Record (Cyberspace)
+    summary: "A recipe anyone can make: an arrangement of blocks whose encoding, stretched with PBKDF2 (500,000 rounds), is the key that seals a prize, usually an SNO object. `d` is SHA-256 of that key, so a builder who makes the arrangement finds the record; `encrypted` (`cyberspace:blueprint`) holds the sealed prize. Content is the public sheet as JSON: the shape, the blocks the creator reveals, settings and prize hints. `version` is `1`; `title`, `alt` and `no-broadcast` are optional and no other tag is allowed. Used by ONOSENDAI; spec: https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0010-blueprints.md §5"
+    in_use: true
+    content:
+      type: json
+    required:
+      - d
+      - version
+      - encrypted
+    tags:
+      - name: d
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+        description: the lookup, SHA-256 of the key the arrangement makes
+      - *csversion
+      - *csencrypted
+      - *csitemtitle
+      - *csalt
+      - *csnobroadcast
