@@ -7270,3 +7270,43 @@ kinds:
       - *csitemtitle
       - *csalt
       - *csnobroadcast
+
+  13334:
+    description: Beacon Flare (Cyberspace)
+    summary: "A public signal a player lights where they stand in Cyberspace, seen by every player for ten minutes. Replaceable, so one live flare per pubkey, with a NIP-40 `expiration` of `created_at` plus 600. A lit flare carries `C` and its sector tags, `e` marked `chain` naming the lighter's latest movement action (kind 3333), `block` the block id (1 to 255, Cyberspace DECK-0009) that colours it, and NIP-13 work of at least 20 bits on its id, committed in `nonce`; readers ignore a lit flare with less. A flare put out early is replaced by one with only `status` `out`, a short `expiration` and `alt`, and no work. Content is empty. Not yet a section of the Cyberspace specification; used by ONOSENDAI (https://github.com/arkin0x/ONOSENDAI/pull/1250)"
+    in_use: true
+    content:
+      type: empty
+    required:
+      - expiration
+    tags:
+      - *cscoord
+      - *cssx
+      - *cssy
+      - *cssz
+      - *csss
+      - name: e
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - chain
+              required: true
+        description: the lighter's latest movement action, marked `chain`
+      - name: block
+        next:
+          type: free
+          required: true
+        description: the block id that colours the flare, 1 to 255, in decimal
+      - name: expiration
+        next:
+          type: timestamp
+          required: true
+      - *csnonce
+      - *csout
+      - *csalt
+      - *csnobroadcast
