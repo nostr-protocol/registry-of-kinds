@@ -7313,7 +7313,7 @@ kinds:
 
   3353:
     description: Animal (Cyberspace, draft)
-    summary: "DRAFT, not yet merged into the specification. One planting of an animal: a SEEDO DNA (kind 3350) with a `walk` line, which walks a deterministic round about its home within its bag's region. Exactly like a seed (kind 3351), with this kind in its place: never published on its own, it is an item in a kind 33330 bag, kind 3341 chest or kind 33335 sealed entry, and carries `dna`, `planted`, `scale`, `C`, `title`, `turn`, `up`, `spin`, `nonce` (at least the DNA's price plus one bit) and `-`. Content is an optional caption. Draft spec: Cyberspace DECK-0012, https://github.com/arkin0x/cyberspace/pull/145"
+    summary: "Draft (DECK-0012, Status: Draft), not yet used by a client. One planting of an animal: a SEEDO DNA (kind 3350) with a `walk` line, which walks a deterministic round about its home within its bag's region. Exactly like a seed (kind 3351), with this kind in its place: never published on its own, it is an item in a kind 33330 bag, kind 3341 chest or kind 33335 sealed entry, and carries `dna`, `planted`, `scale`, `C`, `title`, `turn`, `up`, `spin`, `nonce` (at least the DNA's price plus one bit) and `-`. Content is an optional caption. Draft spec: Cyberspace DECK-0012, https://github.com/arkin0x/cyberspace/blob/master/decks/DECK-0012-animals.md"
     in_use: false
     content:
       type: free
