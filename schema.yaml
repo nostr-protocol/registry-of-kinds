@@ -6404,3 +6404,22 @@ kinds:
           type: id
           required: true
       - *ofalt
+
+  1738:
+    description: Cairn
+    summary: "Carries one URL (a link cairn) or a short text (a text cairn) so that it can be found again from the first 6 to 8 bytes of the event's id, which are short enough to draw as GlyphByte glyphs, read aloud or type. A link cairn has exactly one `r` tag, the URL exactly as given; if its content contains URLs, one of them equals the `r` URL. A text cairn has no `r` tag and its content is the text, with no URL in it. `alt` is `Cairn: ` followed by the URL or the start of the text. Optional `title` and NIP-40 `expiration`. Never edited, so its id prefix keeps working; any key may publish one, including a fresh key per cairn. Looked up with an `ids` prefix filter on relays that support it, or by full id anywhere. Readers resolve from at least 6 bytes, show every match with the URL's host, and never open a URL without the person's action. The number is a mnemonic for RFC 1738 (URLs). Used by the GlyphByte reader (https://www.glyphbyte.dev/app/) and the glyphbyte npm library; spec: https://github.com/arkin0x/glyphbyte/blob/main/spec/CAIRN.md"
+    in_use: true
+    content:
+      type: free
+    tags:
+      - name: r
+        next:
+          type: url
+          required: true
+        description: the URL of a link cairn, at most one; a cairn without one is a text cairn
+      - name: alt
+        next:
+          type: free
+          required: true
+        description: "`Cairn: <URL>` for a link cairn, `Cairn: ` and the start of the text for a text cairn"
+      - *titletag
