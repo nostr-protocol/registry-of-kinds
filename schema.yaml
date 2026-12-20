@@ -1317,6 +1317,51 @@ kinds:
       type: free
     tags: []
 
+  2032:
+    description: TreasureFace Probe Attestation Transcript
+    summary: "Immutable 40-challenge possession probe attestation transcript for a BEP-52 hybrid archive seeded from public drand Quicknet randomness. Regular non-replaceable event preserving quarterly arrears audit history; content is a JSON object matching treasureface.attestation-transcript.v1. Proposed in https://github.com/nostr-protocol/nips/pull/2587."
+    content:
+      type: json
+    required:
+      - d
+      - archive
+      - shard
+      - round
+      - drand_round
+      - t
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+        description: transcript locator <btmh>:<shard_index>:<round>
+      - name: archive
+        next:
+          type: free
+          required: true
+        description: canonical BEP-52 archive hash (1220 + 64 lowercase hex)
+      - name: shard
+        next:
+          type: free
+          required: true
+        description: decimal shard index
+      - name: round
+        next:
+          type: free
+          required: true
+        description: decimal probe round number
+      - name: drand_round
+        next:
+          type: free
+          required: true
+        description: public drand Quicknet round number
+      - name: t
+        next:
+          type: constrained
+          either:
+            - attestation
+          required: true
+
   4550:
     description: Community Post Approval
     summary: "NIP-72 event by community moderator approving a post for a community. Includes one or more community `a` coordinates, an `e` or `a` target post reference, and author `p` tag; clients can notify authors and use approval state for moderated feeds."
@@ -3817,6 +3862,108 @@ kinds:
     content:
       type: free
     tags: []
+
+  32030:
+    description: TreasureFace Witnessed Parity Sidecar
+    summary: "Addressable witnessed parity commitment for a BEP-52 hybrid archive. Carries GF(2^8) block-transposed Cauchy parity matrix geometry, parity Merkle roots, and optional flat Blossom SHA-256 blob_hashes in JSON content (treasureface.parity-sidecar.v1). Proposed in https://github.com/nostr-protocol/nips/pull/2587."
+    content:
+      type: json
+    required:
+      - d
+      - archive
+      - witness
+      - t
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+        description: addressable id <btmh>:<witness_pubkey>
+      - name: archive
+        next:
+          type: free
+          required: true
+        description: canonical BEP-52 archive hash (1220 + 64 lowercase hex)
+      - name: witness
+        next:
+          type: pubkey
+          required: true
+        description: 64-hex x-only pubkey of the witnessing operator
+      - name: t
+        next:
+          type: constrained
+          either:
+            - parity-sidecar
+          required: true
+
+  32031:
+    description: TreasureFace Storage CLAIM Offer
+    summary: "Addressable operator-signed storage offer for an archive shard. Content MUST be empty; payout destination (direct Monero subaddress or BOLT12 offer) is read strictly from signature-verified CLAIM tags. Proposed in https://github.com/nostr-protocol/nips/pull/2587."
+    content:
+      type: empty
+    required:
+      - d
+      - archive
+      - superblock
+      - shard
+      - piece_range
+      - commitment_root
+      - payout
+      - rate_accepted
+      - funded_through_round
+      - t
+    tags:
+      - name: d
+        next:
+          type: free
+          required: true
+        description: addressable id <btmh>:<superblock_index>:<shard_index>
+      - name: archive
+        next:
+          type: free
+          required: true
+        description: canonical BEP-52 archive hash (1220 + 64 lowercase hex)
+      - name: superblock
+        next:
+          type: free
+          required: true
+        description: decimal superblock index
+      - name: shard
+        next:
+          type: free
+          required: true
+        description: decimal shard index within the superblock
+      - name: piece_range
+        next:
+          type: free
+          required: true
+        description: inclusive piece range <start>-<end>
+      - name: commitment_root
+        next:
+          type: free
+          required: true
+        description: 64 lowercase hex Merkle commitment root
+      - name: payout
+        next:
+          type: free
+          required: true
+        description: direct Monero subaddress (monero:) or BOLT12 offer (lno1/lightning:lno1)
+      - name: rate_accepted
+        next:
+          type: free
+          required: true
+        description: positive decimal USD per decimal TB-month (up to 6 fractional digits)
+      - name: funded_through_round
+        next:
+          type: free
+          required: true
+        description: operator-signed funding round assertion
+      - name: t
+        next:
+          type: constrained
+          either:
+            - claim
+          required: true
 
   32267:
     description: Software Application
