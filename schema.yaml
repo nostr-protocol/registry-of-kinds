@@ -4545,7 +4545,7 @@ kinds:
 
   1315:
     description: Road Event Report
-    summary: "NIP-F7 draft road-event report for nearby alerts: police, speed cameras, jams, accidents, closures, construction, hazards, fog, ice and potholes. `t` classifies event; repeated `g` tags index 4/5/6-character geohashes; `lat`/`lon` are seven-decimal coordinates; `expiration` governs relay retention; optional `maxspeed` gives posted limit in km/h and `alt` supplies accessible fallback; content is optional comment."
+    summary: "NIP-F7 draft road-event report for nearby alerts: police, speed cameras, police stations, surveillance cameras, jams, accidents, closures, construction, road conditions, hazards, potholes, fog, ice and animals. `t` classifies event (one of the NIP's category strings); three `g` tags index 4/5/6-character geohashes; `lat`/`lon` are six-decimal coordinates; `expiration` governs relay retention; optional `maxspeed` gives posted limit in km/h; no `alt` tag; content is optional comment."
     content:
       type: free
     required:
@@ -4575,22 +4575,17 @@ kinds:
 
   1316:
     description: Road Event Confirmation
-    summary: "NIP-F7 confirmation/denial for a kind-1315 report. `e` references report; `status` is `still_there` or `no_longer_there`; `expiration` governs relay retention. Optional repeated `g` tags and `lat`/`lon` duplicate report location, enabling shared geospatial filtering; when present, values must match referenced report. `alt` may label confirmed/denied."
+    summary: "NIP-F7 confirmation/denial for a kind-1315 report. Exactly two tags: `e` references report; `status` is `still_there` or `no_longer_there`. Content is empty. A vote carries no position, no `expiration` and no `alt`; clients find votes by `#e`, not by geohash."
     content:
       type: empty
     required:
       - e
       - status
-      - expiration
     tags:
       - *etag-bare
       - name: status
         next:
           type: free
-          required: true
-      - name: expiration
-        next:
-          type: timestamp
           required: true
 
   1622:
