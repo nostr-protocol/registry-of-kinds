@@ -6388,14 +6388,17 @@ kinds:
 
   20000:
     description: Location Channel Message
-    summary: "bitchat location channel message (also used by NodusRetis). `g` is the geohash cell of the channel, `n` the optional nickname, `t` = `teleport` when the author is not in the cell. Content is the text. Author key is for this cell only. Optional NIP-13 proof of work, when the relay asks for one."
+    summary: "bitchat location channel message (also used by AirHop and NodusRetis). A geohash channel message carries `g` (the geohash cell), the optional `n` (nickname) and the optional `t` = `teleport` (the author is not in the cell). A mesh-bridge message carries `r` (the rendezvous cell) instead of `g`, so that it stays out of geohash channel subscriptions, and an optional `m` = [stable message ID, mesh sender ID, mesh timestamp in ms]. AirHop adds an optional `mid` (its message ID, shared with the Bluetooth copy). Content is the text. Author key is for this cell only. Optional NIP-13 proof of work, when the relay asks for one."
     in_use: true
     content:
       type: free
-    required:
-      - g
     tags:
       - *gtag
+      -
+        name: r
+        next:
+          type: geohash
+          required: true
       -
         name: n
         next:
@@ -6409,6 +6412,22 @@ kinds:
            - teleport
           required: true
       -
+        name: m
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+            next:
+              type: free
+              required: true
+      -
+        name: mid
+        next:
+          type: free
+          required: true
+      -
         name: nonce
         next:
           type: free
@@ -6419,14 +6438,17 @@ kinds:
 
   20001:
     description: Location Channel Presence
-    summary: "bitchat presence heartbeat in a location channel (also used by NodusRetis). `g` is the geohash cell. Empty content, no nickname. Author key is for this cell only. Optional NIP-13 proof of work."
+    summary: "bitchat presence heartbeat (also used by AirHop and NodusRetis). Empty content, no nickname. `g` names the geohash cell of a location channel; a mesh-bridge heartbeat carries `r` (the rendezvous cell) instead. Author key is for this cell only. Optional NIP-13 proof of work."
     in_use: true
     content:
       type: empty
-    required:
-      - g
     tags:
       - *gtag
+      -
+        name: r
+        next:
+          type: geohash
+          required: true
       -
         name: nonce
         next:
