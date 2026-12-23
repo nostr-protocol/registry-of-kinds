@@ -2025,6 +2025,107 @@ kinds:
         next:
           type: free
 
+  9803:
+    description: Semantic Connection
+    summary: "NIP-C3 directed edge, undirected edge, or N-way hyperedge linking two or more Nostr events (`e`, `a`, `p`) and/or external media anchors (`r`, NIP-73 `i`) with positional endpoint roles (`from`, `to`, `member`), optional non-endpoint `context` discovery hints (`r`, `i`), NIP-32 `L`/`l` relation labels (core `relation` namespace or `kind:39803` vocabulary pack address), and an optional plaintext explanation in `.content`. Spec at https://github.com/rafftyl/nips/blob/master/C3.md"
+    in_use: true
+    content:
+      type: free
+    multiple:
+      - e
+      - a
+      - r
+      - i
+      - p
+      - k
+      - emoji
+    tags:
+      -
+        name: e
+        next:
+          type: id
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - from
+                - to
+                - member
+              next:
+                type: pubkey
+        description: regular Nostr event endpoint with optional relay hint, role, and author pubkey
+      -
+        name: a
+        next:
+          type: addr
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - from
+                - to
+                - member
+        description: addressable Nostr event endpoint with optional relay hint and role
+      -
+        name: r
+        next:
+          type: url
+          required: true
+          next:
+            type: constrained
+            either:
+              - from
+              - to
+              - member
+              - context
+        description: canonical HTTP(S) URL endpoint or non-endpoint discovery hint when role is context
+      -
+        name: i
+        next:
+          type: free
+          required: true
+          next:
+            type: url
+            next:
+              type: constrained
+              either:
+                - from
+                - to
+                - member
+                - context
+        description: NIP-73 external content ID endpoint (with optional URL hint) or non-endpoint discovery hint when role is context
+      -
+        name: p
+        next:
+          type: pubkey
+          required: true
+          next:
+            type: relay
+            next:
+              type: constrained
+              either:
+                - from
+                - to
+                - member
+                - mention
+        description: Nostr identity endpoint (from, to, member) or content mention (mention)
+      - *titletag
+      -
+        name: k
+        next:
+          type: free
+          required: true
+        description: optional endpoint Nostr kind or NIP-73 external kind hint
+      - *emojitag
+      -
+        name: alt
+        next:
+          type: free
+
   27235:
     description: HTTP Auth
     summary: "NIP-98 HTTP authorization event. Signed event binds URL (`u`), HTTP method (`Method`) and optionally payload hash; client Base64-encodes it into `Authorization: Nostr …` header."
@@ -4101,6 +4202,51 @@ kinds:
     tags:
       - *publishedattag
       - *titletag
+
+  39803:
+    description: Relation Vocabulary Pack
+    summary: "NIP-C3 addressable vocabulary pack publishing custom relation predicates (`rel` tags specifying slug, directionality, forward/inverse display labels, and optional guidance) referenced as `39803:<pubkey>:<d-tag>` NIP-32 `L`/`l` namespaces in `kind:9803` Semantic Connections. Spec at https://github.com/rafftyl/nips/blob/master/C3.md"
+    in_use: true
+    content:
+      type: free
+    required:
+      - d
+      - rel
+    multiple:
+      - rel
+    tags:
+      -
+        name: d
+        next:
+          type: free
+          required: true
+        description: vocabulary pack slug identifier
+      - *titletag
+      - *descriptiontag
+      -
+        name: rel
+        next:
+          type: lowercase
+          required: true
+          next:
+            type: constrained
+            either:
+              - directed
+              - undirected
+            required: true
+            next:
+              type: free
+              required: true
+              next:
+                type: free
+                required: true
+                next:
+                  type: free
+        description: predicate slug, directionality (directed or undirected), from-label, to-label, and optional short description
+      -
+        name: alt
+        next:
+          type: free
 
   9000:
     description: Put User (add/update user in group)
