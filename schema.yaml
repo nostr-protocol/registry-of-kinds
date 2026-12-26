@@ -2473,6 +2473,72 @@ kinds:
           type: relay
           required: true
 
+  10333:
+    description: PC 2.0 Favorites
+    summary: "Replaceable list of a user's favorite podcasts, albums, artists, episodes and tracks, shared between Podcasting 2.0 apps. Each `i` tag is one favorite and holds NIP-73 podcast identifiers. A list is either public (entries in the tags, empty content) or private (entries as a JSON tag array in content, NIP-44-encrypted to the author's own key). Apps must read the current event and carry over the tags and content they do not understand before they replace it. Spec at https://github.com/ChadFarrow/PC20-Nostr/blob/main/pc20-favorites.md"
+    in_use: true
+    content:
+      type: free
+      # empty, or NIP-44 ciphertext
+    multiple:
+      - medium
+      - i
+      - k
+    tags:
+      -
+        name: alt
+        next:
+          type: free
+          required: true
+        description: always `PC 2.0 Favorites`, written as the first tag
+      -
+        name: visibility
+        next:
+          type: constrained
+          either:
+            - public
+            - private
+          required: true
+        description: mode of the whole list; optional, written once the user has chosen one
+      -
+        name: medium
+        next:
+          type: free
+          required: true
+        description: podcast:medium declared by the feed (podcast, music, ...); applies to every `i` tag after it until the next `medium` tag
+      -
+        name: i
+        next:
+          type: free
+          required: true
+        description: a podcast or album, `podcast:guid:<feed guid>`, or an artist, `podcast:publisher:guid:<guid>`. In older lists also a bare `podcast:item:guid:<item guid>`, whose feed is the entry above it
+      -
+        name: i
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+        description: an episode or track, feed first, `podcast:guid:<feed guid>` then `podcast:item:guid:<item guid>`
+      -
+        name: i
+        next:
+          type: free
+          required: true
+          next:
+            type: url
+            next:
+              type: free
+              required: true
+        description: the same episode or track, item first, `podcast:item:guid:<item guid>`, a URL hint that may be empty, then `podcast:guid:<feed guid>`. Readers accept both forms; the spec says which one to write
+      -
+        name: k
+        next:
+          type: free
+          required: true
+        description: one per distinct kind of identifier in the list, `podcast:guid`, `podcast:item:guid` or `podcast:publisher:guid`
+
   10377:
     description: Proxy Announcement
     summary: "Replaceable proxy/service announcement; schema has no tags or content constraints. Likely declares a proxy endpoint or service identity, but payload is not specified here."
