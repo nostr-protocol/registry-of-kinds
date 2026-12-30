@@ -2025,6 +2025,20 @@ kinds:
         next:
           type: free
 
+  20918:
+    description: Visit
+    summary: "NIP-F8 ephemeral visit to an addressable event, identified by a single `a` tag. Visitor IP and pubkey are used only for deduplication and MUST be discarded once the window has passed."
+    in_use: true
+    content:
+      type: empty
+    tags:
+      - *atag
+      -
+        name: client
+        next:
+          type: free
+          required: true
+
   27235:
     description: HTTP Auth
     summary: "NIP-98 HTTP authorization event. Signed event binds URL (`u`), HTTP method (`Method`) and optionally payload hash; client Base64-encodes it into `Authorization: Nostr …` header."
@@ -2661,6 +2675,45 @@ kinds:
       - *qtag
       - *atag
       - *ptag
+
+  30918:
+    description: Visit Statistics
+    summary: "NIP-F8 addressable visit statistics signed by the relay, delivered only to the author of the visited event. One event per day (`d` is `<target>:<YYYY-MM-DD>`) and one all-time total (`d` is the target)."
+    in_use: true
+    content:
+      type: empty
+    multiple:
+      - hour
+      - src
+    tags:
+      - *atag
+      - *ptag
+      -
+        name: day
+        next:
+          type: free
+          required: true
+      -
+        name: total
+        next:
+          type: free
+          required: true
+      -
+        name: hour
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
+      -
+        name: src
+        next:
+          type: free
+          required: true
+          next:
+            type: free
+            required: true
 
   35128:
     description: Named Nsite
