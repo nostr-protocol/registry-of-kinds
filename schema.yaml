@@ -1154,8 +1154,6 @@ kinds:
     in_use: true
     content:
       type: free
-    required:
-      - p
     multiple:
       - p
     tags:
@@ -1184,6 +1182,9 @@ kinds:
         name: K
         next: *nip73k
       - *ktag
+      -
+        name: k
+        next: *nip73k
       -
         name: P
         next: *profile
@@ -1920,8 +1921,6 @@ kinds:
     in_use: true
     content:
       type: free
-    required:
-      - p
     multiple:
       - p
     tags:
@@ -1947,6 +1946,9 @@ kinds:
         name: K
         next: *nip73k
       - *ktag
+      -
+        name: k
+        next: *nip73k
       -
         name: P
         next: *profile
