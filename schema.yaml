@@ -1404,6 +1404,80 @@ kinds:
       type: free
     tags: []
 
+  7791:
+    description: Psyndica Share Envelope and Split Acknowledgement
+    summary: "Psyndica private rumor, sent only as an unsigned event sealed as kind 13 and gift-wrapped as kind 1059 (NIP-59). The artist sends the payee a psyndica.share_envelope.v0 JSON object; the payee returns a partial psyndica.split_sheet.v0 JSON object containing only its own signed payee_signatures entry."
+    content:
+      type: json
+    required:
+      - p
+      - x
+    multiple:
+      - a
+      - e
+    tags:
+      -
+        name: p
+        next:
+          type: pubkey
+          required: true
+        description: "Intended recipient's Nostr public key."
+      -
+        name: x
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: "SHA-256 hash; the first x tag is the Psyndica manifest hash with marker 'manifest'. Optional manifest entries hash the encrypted file ('work_hash') or encrypted payload ('encrypted_payload_ref')."
+      -
+        name: version
+        next:
+          type: free
+          required: true
+        description: "Decimal version of the WorkManifest."
+      - *atag
+      - *etag
+
+  7792:
+    description: Psyndica Private Payment Receipt
+    summary: "Psyndica private rumor, sent only as an unsigned event sealed as kind 13 and gift-wrapped as kind 1059 (NIP-59). Content is a psyndica.receipt.v0 JSON object for one payee and one payout leg. An optional e tag refers to an earlier receipt rumor for the same leg."
+    content:
+      type: json
+    required:
+      - p
+      - x
+    multiple:
+      - a
+      - e
+    tags:
+      -
+        name: p
+        next:
+          type: pubkey
+          required: true
+        description: "Intended recipient's Nostr public key."
+      -
+        name: x
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: "SHA-256 hash; the first x tag is the Psyndica manifest hash with marker 'manifest'. Optional manifest entries hash the encrypted file ('work_hash') or encrypted payload ('encrypted_payload_ref')."
+      - *atag
+      - *etag
+      -
+        name: version
+        next:
+          type: free
+          required: true
+        description: "Decimal version of the WorkManifest."
+
   9321:
     description: Nutzap
     summary: "NIP-61 Cashu ecash zap event. Proof(s) and mint URL identify ecash payment; `e`, `k`, `p` can bind zap to target event kind/author."
@@ -4043,6 +4117,126 @@ kinds:
           type: url
           required: true
         description: bitcoin-otc rating page, "https://bitcoin-otc.com/viewratingdetail.php?nick=<nick>"
+
+  37791:
+    description: Psyndica Work Manifest
+    summary: "Addressable public Psyndica work manifest. d is the work_id. Content is a signed psyndica.work_manifest.v0 JSON object. Private splits are represented only by the salted split_commitment; public events must not contain payees or split percentages. History is kept by parent_hash and Bitcoin anchors, since relays retain only the latest event."
+    content:
+      type: json
+    required:
+      - d
+      - x
+      - version
+    multiple:
+      - x
+      - e
+    tags:
+      -
+        name: d
+        next:
+          type: free
+          required: true
+        description: "Psyndica work_id."
+      -
+        name: version
+        next:
+          type: free
+          required: true
+        description: "Decimal version of the WorkManifest."
+      -
+        name: x
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: "SHA-256 hash; the first x tag is the Psyndica manifest hash with marker 'manifest'. Optional manifest entries hash the encrypted file ('work_hash') or encrypted payload ('encrypted_payload_ref')."
+      -
+        name: e
+        next: *event
+        description: "Nostr event that published the parent manifest."
+
+  37792:
+    description: Psyndica Bitcoin Anchor Proof
+    summary: "Addressable Bitcoin anchor proof for a Psyndica work manifest. d is <work_id>:<manifest_hash>. Content is a psyndica.anchor.v0 JSON object with a BIP-341 Taproot commitment proof or a legacy PSYNDICA0 OP_RETURN proof."
+    content:
+      type: json
+    required:
+      - d
+      - x
+      - a
+    multiple:
+      - e
+    tags:
+      -
+        name: d
+        next:
+          type: free
+          required: true
+        description: "<work_id>:<manifest_hash> of the anchored manifest."
+      -
+        name: x
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: "SHA-256 hash; the first x tag is the Psyndica manifest hash with marker 'manifest'. Optional manifest entries hash the encrypted file ('work_hash') or encrypted payload ('encrypted_payload_ref')."
+      - *atag
+      - *etag
+      -
+        name: i
+        next:
+          type: free
+          required: true
+        description: "Bitcoin anchor transaction in the form bitcoin:tx:<btc_txid>."
+      -
+        name: version
+        next:
+          type: free
+          required: true
+        description: "Decimal version of the WorkManifest."
+
+  37793:
+    description: Psyndica Offer
+    summary: "Addressable public Psyndica offer bound to a manifest hash. d is <work_id>:<offer_id>. Content is a signed psyndica.offer.v0 JSON object with a BOLT12 offer and optional fallback payment methods. It must not contain private split data."
+    content:
+      type: json
+    required:
+      - d
+      - x
+      - a
+    multiple:
+      - e
+    tags:
+      -
+        name: d
+        next:
+          type: free
+          required: true
+        description: "<work_id>:<offer_id> of the offer."
+      -
+        name: x
+        next:
+          type: hex
+          min: 64
+          max: 64
+          required: true
+          next:
+            type: free
+        description: "SHA-256 hash; the first x tag is the Psyndica manifest hash with marker 'manifest'. Optional manifest entries hash the encrypted file ('work_hash') or encrypted payload ('encrypted_payload_ref')."
+      - *atag
+      - *etag
+      -
+        name: version
+        next:
+          type: free
+          required: true
+        description: "Decimal version of the WorkManifest."
 
   38172:
     description: Cashu Mint Announcement
